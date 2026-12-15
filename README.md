@@ -3,6 +3,10 @@
 ## Description
 Doctor Tracker is a secure admin API for managing doctors and their patients, with JWT authentication, server-side search/filter/pagination, and dashboard aggregation for charts. It is the standalone Express/MongoDB backend for the separate Next.js frontend.
 
+## Live API
+- https://doctor-tracker-backend-wine.vercel.app (health: /api/health)
+- Frontend: https://doctor-tracker-frontend-virid.vercel.app
+
 ## Demo credentials
 - Email: `admin@doctortracker.demo`
 - Password: `Doctor@123`
