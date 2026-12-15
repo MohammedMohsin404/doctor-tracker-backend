@@ -33,3 +33,4 @@ Next.js frontend → REST (`/api/auth`, `/api/doctors`, `/api/patients`, `/api/d
 ## Visual Evidence
 Screenshots live in the frontend README (desktop + mobile), since this repo is API-only.
 
+
