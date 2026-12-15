@@ -6,6 +6,7 @@ app.use(express.json());
 app.get('/',(req,res)=>res.json({name:'Doctor Tracker API',status:'ok'}));
 app.get('/api/health',(req,res)=>res.json({status:'ok',timestamp:new Date().toISOString()}));
 app.use('/api/auth',require('./routes/auth'));
+app.use('/api/users',require('./routes/users'));
 app.use('/api/doctors',auth,require('./routes/doctors'));
 app.use('/api/patients',auth,require('./routes/patients'));
 app.use('/api/dashboard',auth,require('./routes/dashboard'));

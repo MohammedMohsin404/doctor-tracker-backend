@@ -1,19 +1,24 @@
 # Doctor Tracker — Backend API
 
 ## Description
-Doctor Tracker is a secure admin API for managing doctors and their patients, with JWT authentication, server-side search/filter/pagination, and dashboard aggregation for charts. It is the standalone Express/MongoDB backend for the separate Next.js frontend.
+Doctor Tracker is a secure admin API for managing doctors and their patients, with JWT authentication, Google sign-in, superadmin-approved sign-ups, server-side search/filter/pagination, and dashboard aggregation for charts. It is the standalone Express/MongoDB backend for the separate Next.js frontend.
 
 ## Live API
 - https://doctor-tracker-backend-wine.vercel.app (health: /api/health)
 - Frontend: https://doctor-tracker-frontend-virid.vercel.app
 
-## Demo credentials
+## Demo credentials (superadmin)
 - Email: `admin@doctortracker.demo`
 - Password: `Doctor@123`
 
+## Authentication & approval flow
+- `POST /api/auth/register` (email) and `POST /api/auth/google` (Google ID token, verified against `GOOGLE_CLIENT_ID`) create accounts as **pending**; no token is issued until approval.
+- `POST /api/auth/login` returns 403 with `ACCOUNT_PENDING` / `ACCOUNT_REJECTED` for unapproved accounts.
+- Superadmin-only `GET /api/users` and `PATCH /api/users/:id/status` list and approve/reject accounts. The auth middleware re-checks status in the database on every request, so rejection takes effect immediately.
+
 ## Setup Guide
 1. `npm install`
-2. Copy `.env.example` to `.env` and set `MONGODB_URI` (MongoDB Atlas), `JWT_SECRET`, `CLIENT_URL`.
+2. Copy `.env.example` to `.env` and set `MONGODB_URI` (MongoDB Atlas), `JWT_SECRET`, `CLIENT_URL`, and `GOOGLE_CLIENT_ID` (Google OAuth web client ID) for Google sign-in.
 3. `npm run seed` (creates demo admin; seeds 16 doctors + 72 patients only if empty)
 4. `npm run dev` — API at `http://localhost:5000`, health at `/api/health`.
 5. Tests: `npm test` (uses in-memory MongoDB, no Atlas needed).
