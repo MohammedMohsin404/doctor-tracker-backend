@@ -1,4 +1,4 @@
-process.env.JWT_SECRET='test-secret';
+process.env.JWT_SECRET='test-secret';process.env.DEMO_ADMIN_PASSWORD='test-admin-password';
 const assert=require('assert'),mongoose=require('mongoose');
 const {MongoMemoryServer}=require('mongodb-memory-server');
 (async()=>{
@@ -9,7 +9,7 @@ const {MongoMemoryServer}=require('mongodb-memory-server');
   const server=app.listen(0);const base=`http://127.0.0.1:${server.address().port}`;
   const j=async(p,o={})=>{const r=await fetch(base+p,{headers:{'Content-Type':'application/json',...(o.token?{Authorization:`Bearer ${o.token}`}:{})},...o});return{status:r.status,body:await r.json()}};
   let r=await j('/api/doctors');assert.equal(r.status,401);
-  r=await j('/api/auth/login',{method:'POST',body:JSON.stringify({email:'admin@doctortracker.demo',password:'Doctor@123'})});assert.equal(r.status,200);const token=r.body.token;
+  r=await j('/api/auth/login',{method:'POST',body:JSON.stringify({email:'admin@doctortracker.demo',password:'test-admin-password'})});assert.equal(r.status,200);const token=r.body.token;
   r=await j('/api/doctors?page=1&limit=5',{token});assert.equal(r.body.items.length,5);assert.ok(r.body.total>=15);
   r=await j('/api/doctors?search=Cardiology',{token});assert.ok(r.body.total>=1);
   r=await j('/api/doctors',{method:'POST',token,body:JSON.stringify({name:'Dr. Test',specialization:'Cardiology',hospital:'Test Hospital',phone:'+8801000000000',email:'test.doc@example.com'})});assert.equal(r.status,201);const docId=r.body._id;

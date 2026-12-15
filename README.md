@@ -9,7 +9,7 @@ Doctor Tracker is a secure admin API for managing doctors and their patients, wi
 
 ## Demo credentials (superadmin)
 - Email: `admin@doctortracker.demo`
-- Password: `Doctor@123`
+- Password: shared privately with the submission (not stored in this repository)
 
 ## Authentication & approval flow
 - `POST /api/auth/register` (email) and `POST /api/auth/google` (Google ID token, verified against `GOOGLE_CLIENT_ID`) create accounts as **pending**; no token is issued until approval.
@@ -18,7 +18,7 @@ Doctor Tracker is a secure admin API for managing doctors and their patients, wi
 
 ## Setup Guide
 1. `npm install`
-2. Copy `.env.example` to `.env` and set `MONGODB_URI` (MongoDB Atlas), `JWT_SECRET`, `CLIENT_URL`, and `GOOGLE_CLIENT_ID` (Google OAuth web client ID) for Google sign-in.
+2. Copy `.env.example` to `.env` and set `MONGODB_URI` (MongoDB Atlas), `JWT_SECRET`, `CLIENT_URL`, and `GOOGLE_CLIENT_ID` (Google OAuth web client ID) for Google sign-in, and `DEMO_ADMIN_PASSWORD` (password for the seeded superadmin account).
 3. `npm run seed` (creates demo admin; seeds 16 doctors + 72 patients only if empty)
 4. `npm run dev` — API at `http://localhost:5000`, health at `/api/health`.
 5. Tests: `npm test` (uses in-memory MongoDB, no Atlas needed).

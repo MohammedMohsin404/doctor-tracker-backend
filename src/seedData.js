@@ -5,11 +5,17 @@ const conditions=['Hypertension','Diabetes','Asthma','Migraine','Back Pain','Fev
 const first=['Arif','Nusrat','Tanvir','Farhana','Rahim','Sharmin','Imran','Sabrina','Kamal','Ruma','Hasan','Mitu','Shakib','Priya','Anik','Laila','Rifat','Tania','Naim','Sumaiya'];
 const last=['Rahman','Ahmed','Chowdhury','Islam','Khan','Hossain','Akter','Das','Sarkar','Mia'];
 async function seedIfEmpty(){
-  const demoAdmin=await User.findOne({email:'admin@doctortracker.demo'});
-  if(!demoAdmin)
-    await User.create({name:'Demo Superadmin',email:'admin@doctortracker.demo',password:'Doctor@123',role:'superadmin',status:'approved'});
-  else if(demoAdmin.role!=='superadmin'||demoAdmin.status!=='approved'){
-    demoAdmin.role='superadmin';demoAdmin.status='approved';await demoAdmin.save();
+  const adminPassword=process.env.DEMO_ADMIN_PASSWORD;
+  const demoAdmin=await User.findOne({email:'admin@doctortracker.demo'}).select('+password');
+  if(!demoAdmin){
+    if(adminPassword)
+      await User.create({name:'Demo Superadmin',email:'admin@doctortracker.demo',password:adminPassword,role:'superadmin',status:'approved'});
+    else console.warn('DEMO_ADMIN_PASSWORD not set; superadmin account not created');
+  }else{
+    let changed=false;
+    if(demoAdmin.role!=='superadmin'||demoAdmin.status!=='approved'){demoAdmin.role='superadmin';demoAdmin.status='approved';changed=true;}
+    if(adminPassword&&!(await demoAdmin.comparePassword(adminPassword))){demoAdmin.password=adminPassword;changed=true;}
+    if(changed)await demoAdmin.save();
   }
   if(await Doctor.countDocuments()>0) return;
   const doctors=[];
