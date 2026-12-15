@@ -19,7 +19,7 @@ Next.js frontend → REST (`/api/auth`, `/api/doctors`, `/api/patients`, `/api/d
 
 ## Technical Decisions
 1. **Server-side pagination + indexes over client-side filtering:** queries stay fast as records grow; text/compound indexes on name, specialization, condition, doctor and `createdAt` support search, filters and date sorting without full collection scans.
-2. **Stateless JWT (Bearer) over server sessions:** the frontend and API deploy on different hosts (Vercel/Render), so a signed token avoids shared session storage and scales horizontally; passwords are bcrypt-hashed and never returned.
+2. **Stateless JWT (Bearer) over server sessions:** the frontend and API deploy as separate Vercel projects, so a signed token avoids shared session storage and scales horizontally; passwords are bcrypt-hashed and never returned.
 
 ## Visual Evidence
 Screenshots live in the frontend README (desktop + mobile), since this repo is API-only.
