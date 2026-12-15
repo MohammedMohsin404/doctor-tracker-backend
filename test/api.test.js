@@ -1,0 +1,23 @@
+process.env.JWT_SECRET='test-secret';
+const assert=require('assert'),mongoose=require('mongoose');
+const {MongoMemoryServer}=require('mongodb-memory-server');
+(async()=>{
+  const mongo=await MongoMemoryServer.create();
+  await mongoose.connect(mongo.getUri());
+  const {seedIfEmpty}=require('../src/seedData');await seedIfEmpty();
+  const app=require('../src/app');
+  const server=app.listen(0);const base=`http://127.0.0.1:${server.address().port}`;
+  const j=async(p,o={})=>{const r=await fetch(base+p,{headers:{'Content-Type':'application/json',...(o.token?{Authorization:`Bearer ${o.token}`}:{})},...o});return{status:r.status,body:await r.json()}};
+  let r=await j('/api/doctors');assert.equal(r.status,401);
+  r=await j('/api/auth/login',{method:'POST',body:JSON.stringify({email:'admin@doctortracker.demo',password:'Doctor@123'})});assert.equal(r.status,200);const token=r.body.token;
+  r=await j('/api/doctors?page=1&limit=5',{token});assert.equal(r.body.items.length,5);assert.ok(r.body.total>=15);
+  r=await j('/api/doctors?search=Cardiology',{token});assert.ok(r.body.total>=1);
+  r=await j('/api/doctors',{method:'POST',token,body:JSON.stringify({name:'Dr. Test',specialization:'Cardiology',hospital:'Test Hospital',phone:'+8801000000000',email:'test.doc@example.com'})});assert.equal(r.status,201);const docId=r.body._id;
+  r=await j(`/api/doctors/${docId}/patients`,{method:'POST',token,body:JSON.stringify({name:'Test Patient',age:40,gender:'Male',condition:'Hypertension'})});assert.equal(r.status,201);const patId=r.body._id;
+  r=await j('/api/patients?condition=Hypertension&page=1&limit=5',{token});assert.ok(r.body.total>=1);
+  r=await j(`/api/patients/${patId}`,{method:'PUT',token,body:JSON.stringify({condition:'Diabetes'})});assert.equal(r.body.condition,'Diabetes');
+  r=await j('/api/dashboard',{token});assert.ok(r.body.totalDoctors>=16&&r.body.totalPatients>=73&&r.body.patientsPerDoctor.length>0);
+  r=await j(`/api/patients/${patId}`,{method:'DELETE',token});assert.equal(r.status,200);
+  console.log('API TESTS PASSED');
+  server.close();await mongoose.disconnect();await mongo.stop();
+})().catch(e=>{console.error(e);process.exit(1)});
